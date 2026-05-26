@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💌 我们的情人节日记本</title>
+<style>
+/* ===== Google Fonts ===== */
+@import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap');
+
+/* ===== CSS Variables ===== */
+:root {
+  --pink-light:#ffe8f0;--pink:#f8a4c8;--rose:#e8789a;--rose-dark:#c96a8a;
+  --rose-deeper:#a85570;--warm-white:#fffaf5;--paper:#fef9f4;
+  --text:#5a3e4a;--text-light:#8a6a78;
+  --shadow:rgba(180,100,130,0.25);--shadow-dark:rgba(150,70,100,0.38);
+  --cover:#c94c6e;--gold:#d4a574;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh;
+  background:radial-gradient(ellipse at 50% 20%,#fff5f8 0%,#ffe0ec 25%,#fad0de 50%,#f0c0d0 75%,#e8b0c0 100%);
+  background-size:150% 150%;animation:bgShift 12s ease-in-out infinite alternate;
+  background-attachment:fixed;
+  font-family:'Ma Shan Zheng','KaiTi','STKaiti','Segoe Script','Comic Sans MS',cursive,serif;
+  color:var(--text);display:flex;justify-content:center;
+  overflow-x:hidden;overflow-y:auto;-webkit-user-select:none;user-select:none;
+  padding-bottom:60px;
+}
+@keyframes bgShift{0%{background-position:0% 0%}100%{background-position:100% 100%}}
+
+/* ===== Floating Hearts ===== */
+#floating-hearts-container{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.floating-heart{position:absolute;bottom:-40px;pointer-events:none;animation:floatUp linear infinite;opacity:.55}
+@keyframes floatUp{
+  0%{transform:translateY(0) rotate(0deg) scale(1);opacity:.6}
+  20%{opacity:.85}
+  50%{transform:translateY(-45vh) rotate(18deg) scale(1.15);opacity:.5}
+  80%{opacity:.2}
+  100%{transform:translateY(-105vh) rotate(-12deg) scale(.6);opacity:0}
+}
+
+/* ===== Click Particles ===== */
+#click-particles-container{position:fixed;inset:0;pointer-events:none;z-index:9999}
+.click-heart{position:absolute;pointer-events:none;animation:heartBurst 1s ease-out forwards}
+@keyframes heartBurst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+
+/* ===== Toast ===== */
+#toast-container{position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:10000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:rgba(210,55,95,.9);color:#fff;padding:13px 30px;border-radius:30px;font-size:16px;letter-spacing:.05em;box-shadow:0 4px 24px rgba(200,50,90,.4);animation:toastIn .35s ease,toastOut .35s ease 1.8s forwards;text-align:center;white-space:nowrap}
+@keyframes toastIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-16px)}}
+
+/* ===== Create Notebook Button (top-right) ===== */
+#create-notebook-btn{
+  position:fixed;top:22px;right:28px;z-index:100;
+  padding:11px 24px;font-size:16px;font-family:inherit;
+  color:#fff;background:linear-gradient(135deg,var(--rose),var(--rose-dark));
+  border:none;border-radius:26px;cursor:pointer;
+  box-shadow:0 4px 16px var(--shadow);transition:all .3s ease;letter-spacing:.06em;
+}
+#create-notebook-btn:hover{transform:scale(1.08);background:linear-gradient(135deg,var(--rose-dark),var(--rose-deeper));box-shadow:0 6px 22px var(--shadow-dark)}
+
+/* ===== Main Container ===== */
+.main-container{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding:24px 20px 0}
+
+/* ===== Title (editable notebook name) ===== */
+.title-area{margin-bottom:10px;text-align:center}
+.title-area h1{
+  font-size:38px;color:var(--rose-deeper);
+  text-shadow:0 2px 8px rgba(200,80,120,.3),0 0 30px rgba(255,150,180,.4);
+  letter-spacing:.08em;animation:titleGlow 3s ease-in-out infinite alternate;
+  outline:none;border:none;background:transparent;text-align:center;
+  cursor:text;padding:4px 16px;border-radius:12px;transition:background .3s;
+}
+.title-area h1:hover{background:rgba(255,255,255,.3)}
+.title-area h1:focus{background:rgba(255,255,255,.55);box-shadow:0 0 0 3px rgba(200,100,140,.2)}
+@keyframes titleGlow{
+  0%{text-shadow:0 2px 8px rgba(200,80,120,.3),0 0 30px rgba(255,150,180,.4)}
+  100%{text-shadow:0 2px 12px rgba(200,80,120,.5),0 0 50px rgba(255,150,180,.7),0 0 80px rgba(255,120,160,.3)}
+}
+.title-decor{font-size:14px;color:var(--text-light);letter-spacing:.12em;margin-top:2px}
+.title-hint{font-size:11px;color:#c8a0b0;margin-top:1px}
+
+/* ===== Book Wrapper ===== */
+.book-wrapper{perspective:1800px;perspective-origin:center center;margin-top:8px}
+.book-shadow-area{display:flex;flex-direction:column;align-items:center}
+.book-shadow{width:660px;height:28px;background:radial-gradient(ellipse,rgba(150,70,100,.32) 0%,transparent 72%);border-radius:50%;transform:translateY(-8px)}
+.book-base{width:680px;height:22px;background:linear-gradient(180deg,#d4b896 0%,#c4a078 30%,#a88060 60%,#8c6240 100%);border-radius:6px 6px 24px 24px;box-shadow:0 8px 24px rgba(0,0,0,.18),0 2px 4px rgba(0,0,0,.1);transform:translateY(-18px)}
+.book-base::after{content:'';display:block;width:640px;height:3px;margin:3px auto 0;background:rgba(255,255,255,.12);border-radius:2px}
+
+/* ===== Book ===== */
+.book{
+  position:relative;width:640px;height:460px;
+  transform-style:preserve-3d;transform:rotateX(3deg);
+  background:linear-gradient(155deg,#d48298 0%,#ca5d78 15%,var(--cover) 35%,#b83a58 65%,#9a2e48 100%);
+  border-radius:12px 22px 22px 12px;
+  box-shadow:8px 8px 32px var(--shadow-dark),3px 3px 10px rgba(0,0,0,.12) inset,-3px 0 8px rgba(255,255,255,.07) inset;
+  overflow:visible;
+}
+.book::after{content:'';position:absolute;inset:8px;border:2px solid rgba(255,220,210,.18);border-radius:8px 18px 18px 8px;pointer-events:none;z-index:55}
+
+/* ===== Book Spine ===== */
+.book-spine{
+  position:absolute;left:0;top:0;bottom:0;width:34px;
+  background:linear-gradient(to right,#7a2840 0%,#9e3a52 18%,#b84860 45%,#c0586c 55%,#9e3a52 82%,#7a2840 100%);
+  border-radius:10px 0 0 10px;z-index:60;box-shadow:3px 0 10px rgba(0,0,0,.25);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+}
+.book-spine::before{content:'💝';font-size:16px;opacity:.55}
+.book-spine::after{content:'';position:absolute;left:6px;top:16px;bottom:16px;width:3px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.12) 20%,rgba(255,255,255,.12) 80%,transparent);border-radius:2px}
+
+/* ===== Page Container ===== */
+.page-container{position:absolute;left:34px;top:12px;right:14px;bottom:12px;transform-style:preserve-3d}
+
+/* ===== Individual Page ===== */
+.page{
+  position:absolute;width:100%;height:100%;
+  background-color:var(--paper);
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 29px,rgba(220,190,200,.13) 29px,rgba(220,190,200,.13) 30px),linear-gradient(135deg,#fffdf7 0%,#fef9f4 30%,#fdf6f0 60%,#fcf3ec 100%);
+  background-size:100% 30px,100% 100%;
+  border-radius:2px 10px 10px 2px;
+  box-shadow:2px 2px 14px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.05);
+  transition:transform .55s cubic-bezier(.4,0,.2,1);
+  transform-style:preserve-3d;backface-visibility:hidden;overflow:hidden;
+}
+.page.turned{transform:rotateY(-178deg) translateZ(0);transform-origin:left center;z-index:5;pointer-events:none}
+.page.active{transform:rotateY(0deg) translateZ(2px);transform-origin:left center;z-index:20}
+.page.behind{transform:rotateY(0deg) translateZ(-4px);transform-origin:left center;z-index:1;pointer-events:none}
+
+/* ===== Page Content ===== */
+.page-content{
+  width:100%;height:100%;padding:30px 34px 54px 28px;
+  font-family:'Ma Shan Zheng','KaiTi','STKaiti','Segoe Script','Comic Sans MS',cursive,serif;
+  font-size:18px;line-height:2.1;letter-spacing:.06em;
+  color:var(--text);opacity:1;outline:none;border:none;resize:none;
+  word-break:break-word;overflow-y:auto;cursor:text;
+  -webkit-user-select:text;user-select:text;background:transparent;
+}
+.page-content:empty::before{content:'写下你的甜蜜心事...';color:#d4b8c2;pointer-events:none}
+.page-content::-webkit-scrollbar{width:4px}
+.page-content::-webkit-scrollbar-thumb{background:#e8c8d4;border-radius:2px}
+
+/* ===== Page Number ===== */
+.page-number{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--text-light);letter-spacing:.08em;pointer-events:none;z-index:5}
+
+/* ===== Clear Page Button ===== */
+.clear-btn{position:absolute;bottom:8px;right:14px;padding:3px 12px;font-size:12px;font-family:inherit;color:var(--text-light);background:rgba(255,255,255,.55);border:1px solid rgba(200,160,170,.35);border-radius:12px;cursor:pointer;transition:all .25s ease;z-index:5;letter-spacing:.04em}
+.clear-btn:hover{color:#fff;background:var(--rose);border-color:var(--rose);box-shadow:0 2px 8px var(--shadow)}
+
+/* ===== Page Corner Fold ===== */
+.page.active::before{content:'';position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 30px 30px 0;border-color:transparent #f0e0e6 transparent transparent;border-radius:0 8px 0 0;z-index:10;pointer-events:none}
+
+/* ===== Side Navigation Buttons ===== */
+.nav-btn{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:76px;font-size:22px;font-family:inherit;color:#fff;background:linear-gradient(180deg,rgba(210,120,150,.78),rgba(180,80,110,.82));border:none;cursor:pointer;transition:all .3s ease;z-index:70;display:flex;align-items:center;justify-content:center}
+.nav-btn:hover:not(:disabled){background:linear-gradient(180deg,rgba(220,100,130,.92),rgba(190,70,100,.92));box-shadow:0 4px 18px var(--shadow-dark);width:52px}
+.nav-btn:disabled{background:rgba(180,160,170,.4);color:rgba(255,255,255,.45);cursor:not-allowed}
+.nav-btn.prev{left:-14px;border-radius:12px 4px 4px 12px}
+.nav-btn.next{right:-14px;border-radius:4px 12px 12px 4px}
+
+/* ===== Control Panel ===== */
+.control-panel{width:660px;margin-top:10px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:18px;padding:18px 24px 14px;border:2px solid rgba(220,160,180,.35);box-shadow:0 4px 20px var(--shadow),0 1px 3px rgba(0,0,0,.04)}
+.panel-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.panel-row:last-child{margin-bottom:0}
+.panel-label{font-size:14px;color:var(--text-light);letter-spacing:.06em;white-space:nowrap}
+.panel-divider{width:100%;height:1px;background:rgba(200,160,175,.25);margin:4px 0 10px}
+
+/* ===== Panel Buttons ===== */
+.panel-btn{padding:8px 18px;font-size:14px;font-family:inherit;color:#fff;background:linear-gradient(135deg,var(--rose),var(--rose-dark));border:none;border-radius:20px;cursor:pointer;transition:all .25s ease;letter-spacing:.05em;box-shadow:0 2px 10px var(--shadow)}
+.panel-btn:hover:not(:disabled){transform:scale(1.06);background:linear-gradient(135deg,var(--rose-dark),var(--rose-deeper));box-shadow:0 4px 14px var(--shadow-dark)}
+.panel-btn:disabled{background:rgba(190,160,175,.45);cursor:not-allowed;box-shadow:none;transform:none}
+.panel-btn.danger{background:linear-gradient(135deg,#d47890,#b85870)}
+.panel-btn.danger:hover:not(:disabled){background:linear-gradient(135deg,#c06078,#a04058)}
+.panel-btn.music-btn{width:40px;height:40px;padding:0;border-radius:50%;font-size:18px;display:flex;align-items:center;justify-content:center}
+
+/* ===== Selects ===== */
+.page-select,.notebook-select{
+  padding:8px 32px 8px 14px;font-size:14px;font-family:inherit;
+  color:var(--text);background:rgba(255,240,245,.8);
+  border:2px solid rgba(210,150,170,.4);border-radius:18px;cursor:pointer;
+  letter-spacing:.05em;outline:none;transition:all .25s ease;
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%23c96a8a'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+}
+.page-select:hover,.notebook-select:hover{border-color:var(--rose)}
+.page-select:focus,.notebook-select:focus{border-color:var(--rose-dark);box-shadow:0 0 0 3px rgba(200,100,140,.15)}
+
+/* ===== Color Picker ===== */
+.color-picker{width:38px;height:34px;padding:2px;border:2px solid rgba(210,150,170,.4);border-radius:10px;cursor:pointer;background:transparent;outline:none;transition:all .25s ease}
+.color-picker:hover{border-color:var(--rose)}
+.color-picker:focus{border-color:var(--rose-dark);box-shadow:0 0 0 3px rgba(200,100,140,.15)}
+.color-picker::-webkit-color-swatch-wrapper{padding:0}
+.color-picker::-webkit-color-swatch{border-radius:6px;border:none}
+
+/* ===== Font Selector ===== */
+.font-select{padding:8px 30px 8px 12px;font-size:14px;font-family:inherit;color:var(--text);background:rgba(255,240,245,.8);border:2px solid rgba(210,150,170,.4);border-radius:18px;cursor:pointer;letter-spacing:.05em;outline:none;transition:all .25s ease;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%23c96a8a'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.font-select:hover{border-color:var(--rose)}
+.font-select:focus{border-color:var(--rose-dark);box-shadow:0 0 0 3px rgba(200,100,140,.15)}
+
+/* ===== Opacity Slider ===== */
+.opacity-slider{-webkit-appearance:none;appearance:none;width:110px;height:6px;background:linear-gradient(90deg,rgba(200,100,140,.2),rgba(200,100,140,.8));border-radius:3px;outline:none;cursor:pointer}
+.opacity-slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;background:var(--rose);border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 2px 6px rgba(200,80,120,.35);transition:transform .2s ease}
+.opacity-slider::-webkit-slider-thumb:hover{transform:scale(1.15)}
+.opacity-slider::-moz-range-thumb{width:20px;height:20px;background:var(--rose);border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 2px 6px rgba(200,80,120,.35)}
+.opacity-value{font-size:13px;color:var(--text-light);min-width:36px;text-align:center}
+
+/* ===== Music Track Name ===== */
+.track-name{font-size:13px;color:var(--rose-dark);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===== Responsive ===== */
+@media(max-width:720px){
+  .book{width:94vw;height:68vw}.book-shadow{width:90vw}.book-base{width:94vw}
+  .control-panel{width:94vw;padding:14px 12px 10px}
+  .page-content{padding:18px 20px 44px 18px;font-size:15px;line-height:1.8}
+  #create-notebook-btn{top:14px;right:12px;padding:9px 18px;font-size:14px}
+  .nav-btn{width:34px;height:54px;font-size:18px}
+  .nav-btn.prev{left:-8px}.nav-btn.next{right:-8px}
+  .title-area h1{font-size:26px}
+  .panel-row{gap:8px}.panel-btn{padding:6px 14px;font-size:13px}
+  .opacity-slider{width:80px}
+}
+</style>
+</head>
+<body>
+
+<div id="floating-hearts-container"></div>
+<div id="click-particles-container"></div>
+<div id="toast-container"></div>
+
+<button type="button" id="create-notebook-btn" title="新建一个日记本">✦ 新建日记本</button>
+
+<div class="main-container">
+
+  <div class="title-area">
+    <h1 id="notebookTitle" contenteditable="true" spellcheck="false">我们的情人节日记</h1>
+    <div class="title-decor">—— 记录每一页甜蜜 · Valentine's Diary ——</div>
+    <div class="title-hint">点击标题可重命名日记本 ✎</div>
+  </div>
+
+  <div class="book-wrapper">
+    <div class="book">
+      <div class="book-spine"></div>
+      <div class="page-container" id="pageContainer"></div>
+      <button type="button" class="nav-btn prev" id="prevBtnSide" title="上一页">◀</button>
+      <button type="button" class="nav-btn next" id="nextBtnSide" title="下一页">▶</button>
+    </div>
+    <div class="book-shadow-area">
+      <div class="book-shadow"></div>
+      <div class="book-base"></div>
+    </div>
+  </div>
+
+  <div class="control-panel" id="controlPanel">
+    <!-- Row 0: Notebook selector -->
+    <div class="panel-row">
+      <span class="panel-label">📒 日记本</span>
+      <select class="notebook-select" id="notebookSelector"></select>
+      <button type="button" class="panel-btn" id="renameNotebookBtn" title="重命名当前日记本">✎ 重命名</button>
+      <button type="button" class="panel-btn danger" id="deleteNotebookBtn" title="删除当前日记本">✕ 删除此本</button>
+    </div>
+    <div class="panel-divider"></div>
+
+    <!-- Row 1: Page navigation -->
+    <div class="panel-row">
+      <span class="panel-label">📖 翻页</span>
+      <button type="button" class="panel-btn" id="prevBtnPanel" title="上一页">◀ 上一页</button>
+      <select class="page-select" id="pageSelector"></select>
+      <button type="button" class="panel-btn" id="nextBtnPanel" title="下一页">下一页 ▶</button>
+    </div>
+    <div class="panel-divider"></div>
+
+    <!-- Row 2: Page operations -->
+    <div class="panel-row">
+      <span class="panel-label">📝 操作</span>
+      <button type="button" class="panel-btn" id="createBtnPanel">✦ 创建新页</button>
+      <button type="button" class="panel-btn danger" id="deletePageBtn">✕ 删除此页</button>
+      <button type="button" class="panel-btn" id="clearPageBtn">🗑 清空此页</button>
+      <button type="button" class="panel-btn danger" id="deleteAllBtn">🗑 清空全部</button>
+    </div>
+    <div class="panel-divider"></div>
+
+    <!-- Row 3: Text styles -->
+    <div class="panel-row">
+      <span class="panel-label">🎨 文字样式</span>
+      <select class="font-select" id="fontSelector">
+        <option value="'Ma Shan Zheng','KaiTi','STKaiti',cursive,serif">手写体</option>
+        <option value="'SimSun','宋体',serif">宋体</option>
+        <option value="'Microsoft YaHei','微软雅黑',sans-serif">微软雅黑</option>
+        <option value="'KaiTi','STKaiti','楷体',serif">楷体</option>
+        <option value="'YouYuan','幼圆','STYuanti',sans-serif">圆体</option>
+      </select>
+      <input type="color" class="color-picker" id="colorPicker" value="#5a3e4a" title="文字颜色">
+      <span class="panel-label">透明</span>
+      <input type="range" class="opacity-slider" id="opacitySlider" min="0" max="100" value="100" title="文字透明度">
+      <span class="opacity-value" id="opacityValue">100%</span>
+    </div>
+    <div class="panel-divider"></div>
+
+    <!-- Row 4: Music -->
+    <div class="panel-row">
+      <span class="panel-label">🎵 音乐</span>
+      <button type="button" class="panel-btn music-btn" id="musicToggleBtn" title="播放/暂停">▶</button>
+      <span class="panel-label">音量</span>
+      <input type="range" class="opacity-slider" id="musicVolumeSlider" min="0" max="100" value="50" title="音乐音量">
+      <button type="button" class="panel-btn" id="importMusicBtn" title="导入本地音乐文件">📁 导入音乐</button>
+      <span class="track-name" id="trackNameDisplay">默认浪漫旋律 🎵</span>
+      <input type="file" id="musicFileInput" accept="audio/*" hidden>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){'use strict';
+
+// ===== Constants =====
+const MAX_PAGES_PER_NOTEBOOK = 20;
+const MAX_NOTEBOOKS = 10;
+const STORAGE_KEY = 'valentine-diary-v3';
+const MUSIC_STORAGE_KEY = 'valentine-diary-music';
+
+const defaultNotebook = {
+  name: '我们的情人节日记',
+  pages: [
+    '我们的第一个情人节 ❤️<br><br>今天是我们在一起的第一个情人节。阳光透过窗帘洒进来，暖暖的。<br><br>你还在熟睡，我看着你的侧脸，心里满满的都是幸福。遇见你，是我这一生最幸运的事。<br><br>早安，我的爱人。情人节快乐。',
+    '一起看过的电影 🎬<br><br>记得那次我们窝在沙发上看《怦然心动》。你靠在我肩上，手里抱着爆米花，看到感动的地方偷偷抹眼泪。<br><br>后来你说，我们也像电影里那样，从相遇到心动，再到离不开彼此。<br><br>我想说——我也是。从第一眼到现在，每一天都在怦然心动。',
+    '写给未来的我们 💌<br><br>亲爱的：<br><br>当你翻开这一页的时候，也许已经过了很多个情人节。<br><br>希望我们还是像现在这样，牵着手走过一个又一个春夏秋冬。希望你还是那个会在我包里偷偷放糖果的人，希望我还是那个会为你写日记的人。<br><br>未来很长，但有你在，每一天都值得期待。',
+    '甜蜜小事记录 🍬<br><br>1. 今天你悄悄在我包里放了一颗草莓味的糖，纸条上写着"想你了"<br><br>2. 下雨天你来接我下班，伞都往我这边撑，自己淋湿了半边肩膀<br><br>3. 你学会了我最爱吃的红烧排骨，虽然第一次把糖当成了盐...<br><br>4. 每晚睡前你都会发来一条语音说晚安，我一条都没删<br><br>5. 你说——以后每一年的今天，我们都要在一起。',
+    '情人节快乐 🌹<br><br>今年的情人节，我想对你说：<br><br>谢谢你包容我的小脾气，谢谢你记得我不经意说过的每一句话，谢谢你让我相信这世上真的有那么一个人，是为你而来的。<br><br>你是我最珍贵的礼物。<br><br>情人节快乐，我的唯一。<br><br>—— 永远爱你的我 💕'
+  ]
+};
+
+const defaultTextStyle = {
+  fontFamily:"'Ma Shan Zheng','KaiTi','STKaiti',cursive,serif",
+  color:'#5a3e4a',
+  opacity:1
+};
+
+// ===== State =====
+let state = {
+  notebooks: [{...defaultNotebook, pages: [...defaultNotebook.pages]}],
+  currentNotebook: 0,
+  currentPage: 0,
+  textStyle: {...defaultTextStyle}
+};
+
+// ===== Music State =====
+let musicState = {
+  audioCtx: null,
+  masterGain: null,
+  isPlaying: false,
+  source: 'generated',
+  trackName: '默认浪漫旋律 🎵',
+  volume: 0.5,
+  userAudio: null,
+  melodyNodes: [],
+  melodyTimeout: null,
+  started: false
+};
+
+// ===== Helpers =====
+const $ = id => document.getElementById(id);
+function nb(){return state.notebooks[state.currentNotebook]}
+function pages(){return nb().pages}
+
+// ===== DOM Refs =====
+const pageContainer = $('pageContainer');
+const notebookTitle = $('notebookTitle');
+const notebookSelector = $('notebookSelector');
+const prevBtnSide = $('prevBtnSide');
+const nextBtnSide = $('nextBtnSide');
+const prevBtnPanel = $('prevBtnPanel');
+const nextBtnPanel = $('nextBtnPanel');
+const createNotebookBtn = $('create-notebook-btn');
+const createBtnPanel = $('createBtnPanel');
+const deletePageBtn = $('deletePageBtn');
+const clearPageBtn = $('clearPageBtn');
+const deleteAllBtn = $('deleteAllBtn');
+const renameNotebookBtn = $('renameNotebookBtn');
+const deleteNotebookBtn = $('deleteNotebookBtn');
+const pageSelector = $('pageSelector');
+const fontSelector = $('fontSelector');
+const colorPicker = $('colorPicker');
+const opacitySlider = $('opacitySlider');
+const opacityValue = $('opacityValue');
+const musicToggleBtn = $('musicToggleBtn');
+const musicVolumeSlider = $('musicVolumeSlider');
+const importMusicBtn = $('importMusicBtn');
+const musicFileInput = $('musicFileInput');
+const trackNameDisplay = $('trackNameDisplay');
+const toastContainer = $('toast-container');
+const clickContainer = $('click-particles-container');
+
+// ===== localStorage: Diary =====
+function loadFromStorage(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const data = JSON.parse(raw);
+      // New v3 format
+      if(data.notebooks && Array.isArray(data.notebooks)){
+        state.notebooks = data.notebooks.map(n=>({
+          name: String(n.name||'未命名'),
+          pages: (n.pages||['']).map(p=>String(p))
+        }));
+        state.currentNotebook = Math.min(Math.max(0,data.currentNotebook||0),state.notebooks.length-1);
+        state.currentPage = Math.min(Math.max(0,data.currentPage||0),pages().length-1);
+        if(data.textStyle){state.textStyle={...defaultTextStyle,...data.textStyle}}
+        return;
+      }
+      // Migrate v2 format
+      if(data.pages && Array.isArray(data.pages)){
+        state.notebooks = [{name:'默认日记本',pages:data.pages.map(p=>String(p))}];
+        state.currentNotebook = 0;
+        state.currentPage = Math.min(Math.max(0,data.currentPage||0),pages().length-1);
+        if(data.textStyle){state.textStyle={...defaultTextStyle,...data.textStyle}}
+        return;
+      }
+    }
+  }catch(e){/* use defaults */}
+  state.notebooks = [{...defaultNotebook, pages: [...defaultNotebook.pages]}];
+  state.currentNotebook = 0;
+  state.currentPage = 0;
+  state.textStyle = {...defaultTextStyle};
+}
+
+function saveToStorage(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({
+      notebooks:state.notebooks,
+      currentNotebook:state.currentNotebook,
+      currentPage:state.currentPage,
+      textStyle:state.textStyle
+    }));
+  }catch(e){showToast('保存失败，请检查浏览器存储空间')}
+}
+
+// ===== localStorage: Music =====
+function loadMusicSettings(){
+  try{
+    const raw = localStorage.getItem(MUSIC_STORAGE_KEY);
+    if(raw){
+      const data = JSON.parse(raw);
+      musicState.volume = parseFloat(data.volume) || 0.5;
+    }
+  }catch(e){}
+  musicVolumeSlider.value = Math.round(musicState.volume*100);
+}
+
+function saveMusicSettings(){
+  try{
+    localStorage.setItem(MUSIC_STORAGE_KEY,JSON.stringify({volume:musicState.volume}));
+  }catch(e){}
+}
+
+// ===== Sync Content =====
+function syncCurrentPageContent(){
+  const el = document.querySelector('.page.active .page-content');
+  if(el && state.currentPage < pages().length){
+    pages()[state.currentPage] = el.innerHTML;
+  }
+}
+
+// ===== Toast =====
+function showToast(msg){
+  const el = document.createElement('div');
+  el.className='toast';el.textContent=msg;
+  toastContainer.appendChild(el);
+  setTimeout(()=>{if(el.parentNode)el.parentNode.removeChild(el)},2200);
+}
+
+// ===== Apply Text Style =====
+function applyTextStyle(){
+  const els = pageContainer.querySelectorAll('.page-content');
+  els.forEach(el=>{
+    el.style.fontFamily=state.textStyle.fontFamily;
+    el.style.color=state.textStyle.color;
+    el.style.opacity=state.textStyle.opacity;
+  });
+}
+
+// ===== Update Notebook Selector =====
+function updateNotebookSelector(){
+  notebookSelector.innerHTML = '';
+  state.notebooks.forEach((nb,i)=>{
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = nb.name;
+    notebookSelector.appendChild(opt);
+  });
+  notebookSelector.value = state.currentNotebook;
+  notebookTitle.textContent = nb().name;
+}
+
+// ===== Update Page Selector =====
+function updatePageSelector(){
+  pageSelector.innerHTML = '';
+  pages().forEach((_,idx)=>{
+    const opt = document.createElement('option');
+    opt.value = idx;
+    opt.textContent = '第 '+(idx+1)+' 页';
+    pageSelector.appendChild(opt);
+  });
+  pageSelector.value = state.currentPage;
+}
+
+// ===== Update Nav Buttons =====
+function updateNavButtons(){
+  const atFirst = state.currentPage <= 0;
+  const atLast = state.currentPage >= pages().length - 1;
+  prevBtnSide.disabled = atFirst;
+  nextBtnSide.disabled = atLast;
+  prevBtnPanel.disabled = atFirst;
+  nextBtnPanel.disabled = atLast;
+  deletePageBtn.disabled = pages().length <= 1;
+}
+
+// ===== Sync Control Panel =====
+function syncControlPanel(){
+  updateNotebookSelector();
+  updatePageSelector();
+  updateNavButtons();
+  fontSelector.value = state.textStyle.fontFamily;
+  colorPicker.value = state.textStyle.color;
+  opacitySlider.value = Math.round(state.textStyle.opacity*100);
+  opacityValue.textContent = Math.round(state.textStyle.opacity*100)+'%';
+}
+
+// ===== Render Book =====
+function renderBook(){
+  pageContainer.innerHTML = '';
+
+  pages().forEach((content,idx)=>{
+    const page = document.createElement('div');
+    page.className='page';
+    page.setAttribute('data-page',idx);
+
+    if(idx < state.currentPage) page.classList.add('turned');
+    else if(idx === state.currentPage) page.classList.add('active');
+    else page.classList.add('behind');
+
+    const contentEl = document.createElement('div');
+    contentEl.className='page-content';
+    contentEl.setAttribute('contenteditable','true');
+    contentEl.innerHTML = content;
+    page.appendChild(contentEl);
+
+    const numEl = document.createElement('div');
+    numEl.className='page-number';
+    numEl.textContent = '第 '+(idx+1)+' 页 / 共 '+pages().length+' 页';
+    page.appendChild(numEl);
+
+    const clearBtn = document.createElement('button');
+    clearBtn.type='button';clearBtn.className='clear-btn';
+    clearBtn.textContent='清空本页';
+    clearBtn.addEventListener('click',(e)=>{e.stopPropagation();clearPage(idx)});
+    page.appendChild(clearBtn);
+
+    pageContainer.appendChild(page);
+  });
+
+  applyTextStyle();
+  syncControlPanel();
+}
+
+// ===== Go to Page =====
+function goToPage(n){
+  if(n<0||n>=pages().length) return;
+  syncCurrentPageContent();
+  state.currentPage = n;
+  saveToStorage();
+
+  const pages_ = pageContainer.querySelectorAll('.page');
+  pages_.forEach((page,idx)=>{
+    page.classList.remove('turned','active','behind');
+    if(idx < state.currentPage) page.classList.add('turned');
+    else if(idx === state.currentPage) page.classList.add('active');
+    else page.classList.add('behind');
+  });
+
+  syncControlPanel();
+  playClickSound('pageTurn');
+}
+
+// ===== Switch Notebook =====
+function switchNotebook(n){
+  if(n<0||n>=state.notebooks.length) return;
+  syncCurrentPageContent();
+  state.currentNotebook = n;
+  state.currentPage = 0;
+  saveToStorage();
+  renderBook();
+}
+
+// ===== Navigation =====
+function nextPage(){if(state.currentPage<pages().length-1) goToPage(state.currentPage+1)}
+function prevPage(){if(state.currentPage>0) goToPage(state.currentPage-1)}
+
+// ===== Create Notebook =====
+function createNotebook(){
+  syncCurrentPageContent();
+  if(state.notebooks.length >= MAX_NOTEBOOKS){
+    showToast('已达最大日记本数量（'+MAX_NOTEBOOKS+'本）💕');return;
+  }
+  const num = state.notebooks.length + 1;
+  state.notebooks.push({name:'新日记本 '+num, pages:['']});
+  state.currentNotebook = state.notebooks.length - 1;
+  state.currentPage = 0;
+  saveToStorage();
+  renderBook();
+  showToast('已创建新日记本 ✨');
+  playClickSound('create');
+  setTimeout(()=>{
+    const el = document.querySelector('.page.active .page-content');
+    if(el)el.focus();
+  },100);
+}
+
+// ===== Rename Notebook =====
+function renameNotebook(){
+  const newName = prompt('请输入日记本新名称：', nb().name);
+  if(newName && newName.trim()){
+    nb().name = newName.trim();
+    saveToStorage();
+    notebookTitle.textContent = nb().name;
+    updateNotebookSelector();
+    showToast('日记本已重命名 ✎');
+  }
+}
+
+// ===== Delete Notebook =====
+function deleteCurrentNotebook(){
+  if(state.notebooks.length <= 1){showToast('至少保留一个日记本哦~ 📒');return;}
+  const name = nb().name;
+  if(!confirm('确定要删除日记本「'+name+'」吗？\n\n此操作不可撤销！所有页面将永久丢失。')) return;
+  syncCurrentPageContent();
+  stopGeneratedMelody();
+  state.notebooks.splice(state.currentNotebook,1);
+  if(state.currentNotebook >= state.notebooks.length) state.currentNotebook = state.notebooks.length-1;
+  state.currentPage = 0;
+  saveToStorage();
+  renderBook();
+  // Restart melody for new notebook context (if music was playing)
+  if(musicState.isPlaying && musicState.source==='generated'){
+    startGeneratedMelody();
+  }
+  showToast('日记本「'+name+'」已删除');
+  playClickSound('delete');
+}
+
+// ===== Create Page =====
+function createPage(){
+  syncCurrentPageContent();
+  if(pages().length >= MAX_PAGES_PER_NOTEBOOK){
+    showToast('本日记本已达最大页数（'+MAX_PAGES_PER_NOTEBOOK+'页）💕');return;
+  }
+  pages().push('');
+  state.currentPage = pages().length - 1;
+  saveToStorage();
+  renderBook();
+  showToast('已创建新日记页 ✨');
+  playClickSound('create');
+  setTimeout(()=>{
+    const el = document.querySelector('.page.active .page-content');
+    if(el)el.focus();
+  },100);
+}
+
+// ===== Delete Current Page =====
+function deleteCurrentPage(){
+  if(pages().length <= 1){showToast('至少保留一页哦~ 📝');return;}
+  if(!confirm('确定要删除当前第 '+(state.currentPage+1)+' 页吗？\n\n这个操作不能撤销哦~')) return;
+  syncCurrentPageContent();
+  pages().splice(state.currentPage,1);
+  if(state.currentPage >= pages().length) state.currentPage = pages().length - 1;
+  saveToStorage();
+  renderBook();
+  showToast('页面已删除');
+  playClickSound('delete');
+}
+
+// ===== Clear Page =====
+function clearPage(idx){
+  if(!confirm('确定要清空本页内容吗？\n\n这个操作不能撤销哦~')) return;
+  syncCurrentPageContent();
+  pages()[idx] = '';
+  saveToStorage();
+  const el = document.querySelector('.page[data-page="'+idx+'"] .page-content');
+  if(el) el.innerHTML = '';
+  showToast('页面内容已清空');
+  playClickSound('click');
+}
+
+function clearCurrentPage(){clearPage(state.currentPage)}
+
+// ===== Delete All Pages =====
+function deleteAllPages(){
+  if(!confirm('确定要删除当前日记本的所有页面吗？\n\n此操作不可撤销！将保留一页空白页。')) return;
+  syncCurrentPageContent();
+  nb().pages = [''];
+  state.currentPage = 0;
+  saveToStorage();
+  renderBook();
+  showToast('所有页面已清空，已保留一页空白页');
+  playClickSound('delete');
+}
+
+// ===== Text Style Handlers =====
+function onFontChange(){
+  state.textStyle.fontFamily=fontSelector.value;saveToStorage();applyTextStyle();
+}
+function onColorChange(){
+  state.textStyle.color=colorPicker.value;saveToStorage();applyTextStyle();
+}
+function onOpacityChange(){
+  const val=parseInt(opacitySlider.value)/100;
+  state.textStyle.opacity=val;opacityValue.textContent=Math.round(val*100)+'%';
+  saveToStorage();applyTextStyle();
+}
+
+// ===== Audio: Ensure Context =====
+function ensureAudioContext(){
+  if(musicState.audioCtx){
+    if(musicState.audioCtx.state === 'suspended'){
+      musicState.audioCtx.resume();
+    }
+    return;
+  }
+  const ctx = new (window.AudioContext||window.webkitAudioContext)();
+  musicState.audioCtx = ctx;
+  musicState.masterGain = ctx.createGain();
+  musicState.masterGain.gain.value = musicState.volume;
+  musicState.masterGain.connect(ctx.destination);
+
+  // Auto-start music on first interaction
+  if(!musicState.started){
+    musicState.started = true;
+    startGeneratedMelody();
+    musicState.isPlaying = true;
+    musicToggleBtn.textContent = '⏸';
+  }
+}
+
+// ===== Click Sounds =====
+function playClickSound(type){
+  ensureAudioContext();
+  const ctx = musicState.audioCtx;
+  const now = ctx.currentTime;
+
+  let freq1=1047, freq2=1319, dur=0.08; // default: C5→E5 ding
+  if(type==='pageTurn'){freq1=800;freq2=600;dur=0.1}
+  if(type==='create'){freq1=1319;freq2=1568;dur=0.1}
+  if(type==='delete'){freq1=784;freq2=523;dur=0.12}
+
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq1, now);
+  osc.frequency.linearRampToValueAtTime(freq2, now+dur);
+  gain.gain.setValueAtTime(0.12, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now+dur);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now+dur);
+}
+
+// ===== Generated Melody =====
+function startGeneratedMelody(){
+  const ctx = musicState.audioCtx;
+  if(!ctx) return;
+  stopGeneratedMelody();
+
+  // Pentatonic scale frequencies
+  const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25]; // C4 D4 E4 G4 A4 C5
+  // Gentle melody pattern (indices into scale)
+  const pattern = [0,2,3,5,3,2,0,1,2,3,5,3,2,0,2,1,0,2,3,5,4,3,2,3,2,1,0];
+  const noteDuration = 0.45; // seconds per note
+  const totalDuration = pattern.length * noteDuration;
+
+  // Drone pad
+  const droneGain = ctx.createGain();
+  droneGain.gain.value = 0.04;
+  droneGain.connect(musicState.masterGain);
+  musicState.melodyNodes.push(droneGain);
+
+  [261.63, 392.00].forEach(freq=>{ // C4 + G4 drone
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    osc.connect(droneGain);
+    osc.start();
+    musicState.melodyNodes.push(osc);
+  });
+
+  // Create delay node for reverb
+  const delay = ctx.createDelay(0.3);
+  delay.delayTime.value = 0.25;
+  const delayGain = ctx.createGain();
+  delayGain.gain.value = 0.2;
+  delay.connect(delayGain);
+  delayGain.connect(delay); // feedback
+  delayGain.connect(musicState.masterGain);
+  musicState.melodyNodes.push(delay, delayGain);
+
+  // Schedule melody notes
+  function scheduleLoop(){
+    const now = ctx.currentTime;
+    pattern.forEach((noteIdx, i)=>{
+      const freq = scale[noteIdx];
+      const t = now + i * noteDuration;
+
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle'; // softer than sine for music-box feel
+      osc.frequency.value = freq;
+
+      const gain = ctx.createGain();
+      // Soft attack/release envelope
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.08, t + 0.03);
+      gain.gain.setValueAtTime(0.08, t + noteDuration * 0.7);
+      gain.gain.linearRampToValueAtTime(0, t + noteDuration);
+
+      const dryGain = ctx.createGain();
+      dryGain.gain.value = 0.7;
+      osc.connect(dryGain);
+      dryGain.connect(musicState.masterGain);
+
+      // Send to delay
+      const wetGain = ctx.createGain();
+      wetGain.gain.value = 0.3;
+      osc.connect(wetGain);
+      wetGain.connect(delay);
+
+      osc.start(t);
+      osc.stop(t + noteDuration + 0.1);
+
+      // Track for cleanup
+      musicState.melodyNodes.push(osc, gain, dryGain, wetGain);
+    });
+
+    // Loop
+    musicState.melodyTimeout = setTimeout(scheduleLoop, totalDuration * 1000 - 200);
+  }
+
+  scheduleLoop();
+  musicState.source = 'generated';
+  musicState.trackName = '默认浪漫旋律 🎵';
+  trackNameDisplay.textContent = musicState.trackName;
+}
+
+function stopGeneratedMelody(){
+  if(musicState.melodyTimeout){clearTimeout(musicState.melodyTimeout);musicState.melodyTimeout=null}
+  musicState.melodyNodes.forEach(n=>{
+    try{if(n.stop)n.stop()}catch(e){}
+    try{n.disconnect()}catch(e){}
+  });
+  musicState.melodyNodes = [];
+}
+
+// ===== Music Controls =====
+function toggleMusic(){
+  ensureAudioContext();
+  if(musicState.isPlaying){
+    musicState.masterGain.gain.value = 0;
+    musicState.isPlaying = false;
+    musicToggleBtn.textContent = '▶';
+    if(musicState.userAudio) musicState.userAudio.pause();
+  } else {
+    musicState.masterGain.gain.value = musicState.volume;
+    musicState.isPlaying = true;
+    musicToggleBtn.textContent = '⏸';
+    if(musicState.userAudio) musicState.userAudio.play().catch(()=>{});
+  }
+}
+
+function setMusicVolume(val){
+  musicState.volume = val / 100;
+  if(musicState.masterGain && musicState.isPlaying){
+    musicState.masterGain.gain.value = musicState.volume;
+  }
+  saveMusicSettings();
+}
+
+function importMusic(file){
+  if(!file) return;
+  ensureAudioContext();
+
+  // Stop current
+  if(musicState.source==='generated'){
+    stopGeneratedMelody();
+  }
+  if(musicState.userAudio){
+    musicState.userAudio.pause();
+    URL.revokeObjectURL(musicState.userAudio.src);
+    musicState.userAudio = null;
+  }
+
+  const url = URL.createObjectURL(file);
+  const audio = new Audio(url);
+  audio.loop = true;
+  audio.volume = musicState.volume;
+  musicState.userAudio = audio;
+  musicState.source = 'user';
+  musicState.trackName = file.name;
+  trackNameDisplay.textContent = file.name;
+
+  if(musicState.isPlaying){
+    audio.play().catch(()=>{});
+  }
+  showToast('已加载音乐：'+file.name);
+}
+
+// ===== Floating Hearts =====
+function createFloatingHearts(){
+  const container = $('floating-hearts-container');
+  const hearts = ['❤️','💕','💖','💗','💝','💘','🌸','✨','🩷','💓','🌷','🦋'];
+  function spawn(initial){
+    const el = document.createElement('span');
+    el.className='floating-heart';
+    el.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+    el.style.left = Math.random()*94+'%';
+    el.style.fontSize = (16+Math.random()*24)+'px';
+    const dur = 8+Math.random()*14;
+    el.style.animationDuration = dur+'s';
+    el.style.animationDelay = initial ? Math.random()*10+'s' : '0s';
+    container.appendChild(el);
+    setTimeout(()=>{if(el.parentNode)el.parentNode.removeChild(el)},(dur+parseFloat(el.style.animationDelay||'0')+1)*1000);
+  }
+  for(let i=0;i<15;i++) spawn(true);
+  setInterval(()=>{if(container.children.length<25) spawn(false)},1800);
+}
+
+// ===== Click Hearts =====
+function handleClickHearts(e){
+  const hearts = ['❤️','💕','💖','💗','💝','🩷','💘','✨','🌸'];
+  const count = 8+Math.floor(Math.random()*10);
+  for(let i=0;i<count;i++){
+    const el = document.createElement('span');
+    el.className='click-heart';
+    el.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+    el.style.left = e.clientX+'px';
+    el.style.top = e.clientY+'px';
+    el.style.fontSize = (13+Math.random()*18)+'px';
+    const angle = Math.random()*Math.PI*2;
+    const dist = 35+Math.random()*90;
+    el.style.setProperty('--dx',Math.cos(angle)*dist+'px');
+    el.style.setProperty('--dy',Math.sin(angle)*dist+'px');
+    el.style.animationDuration = (.5+Math.random()*.9)+'s';
+    clickContainer.appendChild(el);
+    setTimeout(()=>{if(el.parentNode)el.parentNode.removeChild(el)},1600);
+  }
+}
+
+// ===== Debounce =====
+function debounce(fn,delay){
+  let t;return function(...a){clearTimeout(t);t=setTimeout(()=>fn.apply(this,a),delay)};
+}
+
+// ===== Event Listeners =====
+prevBtnSide.addEventListener('click',prevPage);
+nextBtnSide.addEventListener('click',nextPage);
+prevBtnPanel.addEventListener('click',prevPage);
+nextBtnPanel.addEventListener('click',nextPage);
+
+createNotebookBtn.addEventListener('click',createNotebook);
+createBtnPanel.addEventListener('click',createPage);
+deletePageBtn.addEventListener('click',deleteCurrentPage);
+clearPageBtn.addEventListener('click',clearCurrentPage);
+deleteAllBtn.addEventListener('click',deleteAllPages);
+renameNotebookBtn.addEventListener('click',function(){renameNotebook();playClickSound('click')});
+deleteNotebookBtn.addEventListener('click',deleteCurrentNotebook);
+
+notebookSelector.addEventListener('change',function(){
+  switchNotebook(parseInt(notebookSelector.value));
+  playClickSound('pageTurn');
+});
+
+pageSelector.addEventListener('change',function(){
+  goToPage(parseInt(pageSelector.value));
+});
+
+// Notebook title editing
+notebookTitle.addEventListener('blur',function(){
+  const newName = notebookTitle.textContent.trim();
+  if(newName && newName !== nb().name){
+    nb().name = newName;
+    saveToStorage();
+    updateNotebookSelector();
+    showToast('日记本已重命名 ✎');
+  } else {
+    notebookTitle.textContent = nb().name;
+  }
+});
+notebookTitle.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault();notebookTitle.blur()}
+});
+
+fontSelector.addEventListener('change',onFontChange);
+colorPicker.addEventListener('input',onColorChange);
+opacitySlider.addEventListener('input',onOpacityChange);
+
+// Music controls
+musicToggleBtn.addEventListener('click',function(e){e.stopPropagation();toggleMusic()});
+musicVolumeSlider.addEventListener('input',function(){setMusicVolume(parseInt(musicVolumeSlider.value))});
+importMusicBtn.addEventListener('click',function(e){e.stopPropagation();musicFileInput.click()});
+musicFileInput.addEventListener('change',function(){if(musicFileInput.files[0])importMusic(musicFileInput.files[0])});
+
+// Save on edit
+pageContainer.addEventListener('input',debounce(function(e){
+  const cel = e.target.closest('.page-content');
+  if(!cel) return;
+  const pel = cel.closest('.page');
+  if(!pel) return;
+  const idx = parseInt(pel.getAttribute('data-page'));
+  if(!isNaN(idx) && idx===state.currentPage){
+    pages()[idx] = cel.innerHTML;
+    saveToStorage();
+  }
+},400));
+
+// Click hearts
+document.addEventListener('click',handleClickHearts);
+
+// Keyboard navigation
+document.addEventListener('keydown',function(e){
+  const ae = document.activeElement;
+  if(ae && ae.isContentEditable) return;
+  if(e.key==='ArrowRight'){e.preventDefault();nextPage()}
+  if(e.key==='ArrowLeft'){e.preventDefault();prevPage()}
+});
+
+// ===== Init =====
+function init(){
+  loadFromStorage();
+  loadMusicSettings();
+  renderBook();
+  createFloatingHearts();
+  fontSelector.value = state.textStyle.fontFamily;
+  colorPicker.value = state.textStyle.color;
+  opacitySlider.value = Math.round(state.textStyle.opacity*100);
+  opacityValue.textContent = Math.round(state.textStyle.opacity*100)+'%';
+
+  // AudioContext must be created after user gesture
+  // We create it lazily on first click via ensureAudioContext()
+}
+
+init();
+
+})();
+</script>
+</body>
+</html>
